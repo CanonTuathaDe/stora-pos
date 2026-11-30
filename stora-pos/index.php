@@ -103,7 +103,7 @@
 
 
         <div class="sidebar-bottom">
-            <div class="store-avatar">S</div>
+            <div class="store-avatar">A</div>
             <div>
                 <strong>Ainul Haqq</strong>
                 <small>Store Manager</small>

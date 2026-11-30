@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS products (
   min_stock DECIMAL(12,2) NOT NULL DEFAULT 0,
   expiry_date DATE DEFAULT NULL,
   supplier VARCHAR(120) DEFAULT NULL,
+  image VARCHAR(255) DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
@@ -71,3 +72,27 @@ INSERT IGNORE INTO products (sku,barcode,name,category_id,cost_price,selling_pri
 ('ST-006','899100210006','Mi Instan Goreng',4,2700,3500,85,'pcs',20,'2027-05-20','Distributor Maju'),
 ('ST-007','899100210007','Air Mineral 600 ml',2,2200,3000,48,'botol',12,'2027-10-10','PT Tirta Segar'),
 ('ST-008','899100210008','Roti Tawar',4,12000,15000,4,'pcs',6,'2026-12-03','Roti Harian');
+
+UPDATE products SET image = 'assets/images/beras.png'
+WHERE sku = 'ST-001';
+
+UPDATE products SET image = 'assets/images/minyak.png'
+WHERE sku = 'ST-002';
+
+UPDATE products SET image = 'assets/images/gula.png'
+WHERE sku = 'ST-003';
+
+UPDATE products SET image = 'assets/images/telur.png'
+WHERE sku = 'ST-004';
+
+UPDATE products SET image = 'assets/images/susu.png'
+WHERE sku = 'ST-005';
+
+UPDATE products SET image = 'assets/images/mie.png'
+WHERE sku = 'ST-006';
+
+UPDATE products SET image = 'assets/images/aqua.png'
+WHERE sku = 'ST-007';
+
+UPDATE products SET image = 'assets/images/roti.png'
+WHERE sku = 'ST-008';
