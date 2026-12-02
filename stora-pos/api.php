@@ -193,16 +193,25 @@ try {
     $d=body(); $items=$d['items']??[]; $methodPay=$d['payment_method']??'Tunai';
     if (!is_array($items) || count($items)===0) out(['error'=>'Keranjang masih kosong.'],422);
     if (!in_array($methodPay,['Tunai','QRIS','Transfer Bank','Kartu Debit'],true)) out(['error'=>'Metode pembayaran tidak valid.'],422);
+    $quantities=[];
+    foreach ($items as $item) {
+      if (!is_array($item)) out(['error'=>'Item transaksi tidak valid.'],422);
+      $id=(int)($item['product_id']??0); $qty=(float)($item['quantity']??0);
+      if ($id<1 || $qty<=0) out(['error'=>'Item transaksi tidak valid.'],422);
+      $quantities[$id]=($quantities[$id]??0)+$qty;
+    }
+
     $pdo->beginTransaction();
     $subtotal=0; $validated=[];
-    foreach ($items as $item) {
-      $id=(int)($item['product_id']??0); $qty=(float)($item['quantity']??0);
-      if ($id<1 || $qty<=0) { $pdo->rollBack(); out(['error'=>'Item transaksi tidak valid.'],422); }
+    foreach ($quantities as $id=>$qty) {
       $st=$pdo->prepare("SELECT id,sku,name,selling_price,stock FROM products WHERE id=? FOR UPDATE"); $st->execute([$id]); $p=$st->fetch();
-      if (!$p || (float)$p['stock']<$qty) { $pdo->rollBack(); out(['error'=>'Stok tidak cukup untuk '.($p['name']??'produk').'.'],422); }
+      if (!$p) { $pdo->rollBack(); out(['error'=>'Produk tidak ditemukan.'],404); }
+      if ((float)$p['stock']<$qty) { $pdo->rollBack(); out(['error'=>'Stok tidak cukup untuk '.$p['name'].'.'],422); }
       $line=$qty*(float)$p['selling_price']; $subtotal += $line; $validated[]=['p'=>$p,'qty'=>$qty,'line'=>$line];
     }
-    $discount=max(0,(float)($d['discount']??0)); $total=max(0,$subtotal-$discount);
+    $discount=(float)($d['discount']??0);
+    if ($discount<0 || $discount>$subtotal) { $pdo->rollBack(); out(['error'=>'Diskon tidak boleh negatif atau melebihi subtotal.'],422); }
+    $total=$subtotal-$discount;
     $paid=(float)($d['paid']??$total);
     if ($methodPay==='Tunai' && $paid<$total) { $pdo->rollBack(); out(['error'=>'Uang diterima kurang dari total pembayaran.'],422); }
     $invoice='STR-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
