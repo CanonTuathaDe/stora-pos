@@ -34,7 +34,7 @@ Pastikan ekstensi PHP berikut aktif:
 6. Sesuaikan konfigurasi database di `config.php` jika diperlukan.
 7. Buka aplikasi melalui:
 
-   `http://localhost/stora-pos/`
+   `http://localhost/storan/stora-pos/`
 
 ## 4. Konfigurasi Database
 

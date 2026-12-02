@@ -212,11 +212,17 @@ try {
     $discount=(float)($d['discount']??0);
     if ($discount<0 || $discount>$subtotal) { $pdo->rollBack(); out(['error'=>'Diskon tidak boleh negatif atau melebihi subtotal.'],422); }
     $total=$subtotal-$discount;
-    $paid=(float)($d['paid']??$total);
-    if ($methodPay==='Tunai' && $paid<$total) { $pdo->rollBack(); out(['error'=>'Uang diterima kurang dari total pembayaran.'],422); }
+    if ($methodPay==='Tunai') {
+      if (!array_key_exists('paid',$d) || !is_numeric($d['paid'])) { $pdo->rollBack(); out(['error'=>'Uang diterima harus diisi dengan nominal yang valid.'],422); }
+      $paid=(float)$d['paid'];
+      if ($paid<$total) { $pdo->rollBack(); out(['error'=>'Uang diterima kurang dari total pembayaran.'],422); }
+    } else {
+      $paid=$total;
+    }
     $invoice='STR-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
     $st=$pdo->prepare("INSERT INTO transactions(invoice_no,subtotal,discount,total,payment_method,paid,change_amount) VALUES(?,?,?,?,?,?,?)");
-    $st->execute([$invoice,$subtotal,$discount,$total,$methodPay,$paid,max(0,$paid-$total)]);
+    $change=$methodPay==='Tunai' ? max(0,$paid-$total) : 0;
+    $st->execute([$invoice,$subtotal,$discount,$total,$methodPay,$paid,$change]);
     $tid=(int)$pdo->lastInsertId();
     foreach($validated as $v) {
       $p=$v['p']; $qty=$v['qty'];
@@ -225,7 +231,7 @@ try {
       $pdo->prepare("INSERT INTO stock_movements(product_id,movement_type,quantity,note) VALUES(?,'Penjualan',?,?)")->execute([$p['id'],$qty,'Transaksi '.$invoice]);
     }
     $pdo->commit();
-    out(['message'=>'Transaksi berhasil disimpan.','invoice_no'=>$invoice,'subtotal'=>$subtotal,'discount'=>$discount,'total'=>$total,'change'=>max(0,$paid-$total)]);
+    out(['message'=>'Transaksi berhasil disimpan.','invoice_no'=>$invoice,'subtotal'=>$subtotal,'discount'=>$discount,'total'=>$total,'change'=>$change]);
   }
 
   if ($action === 'report' && $method === 'GET') {

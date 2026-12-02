@@ -659,7 +659,7 @@
                     </select>
                 </label>
 
-                <label>
+                <label id="paidField">
                     Uang diterima
 
                     <input

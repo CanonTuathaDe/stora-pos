@@ -1143,6 +1143,10 @@ td strong {
     margin: 13px 0;
 }
 
+#paidField[hidden] {
+    display: none !important;
+}
+
 .cart-summary label select,
 .cart-summary label input {
     display: block;

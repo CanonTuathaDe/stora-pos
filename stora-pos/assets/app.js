@@ -766,25 +766,6 @@ $$('#posCategoryList .pos-category').forEach(button => {
     });
 });
 
-/* Category filter */
-$$('#posCategoryList .pos-category').forEach(button => {
-    button.addEventListener('click', () => {
-
-        $$('#posCategoryList .pos-category').forEach(item => {
-            item.classList.remove('active');
-        });
-
-        button.classList.add('active');
-
-        activePosCategory = button.dataset.category;
-
-        renderPosProducts();
-    });
-});
-
-
-$('#posSearch').addEventListener('input', renderPosProducts);
-
 /* =========================================================
    17. CART MANAGEMENT
    ========================================================= */
@@ -831,7 +812,8 @@ function renderCart() {
     const discount = Number($('#discountInput').value || 0);
     const total = Math.max(0, subtotal - discount);
 
-    const paid = Number($('#paidInput').value || 0);
+    const isCash = $('#paymentMethod').value === 'Tunai';
+    const paid = isCash ? Number($('#paidInput').value || 0) : total;
 
     $('#cartCount').textContent =
         cart.reduce((sum, item) => sum + item.quantity, 0) + ' item';
@@ -839,8 +821,9 @@ function renderCart() {
     $('#cartSubtotal').textContent = rupiah(subtotal);
     $('#cartTotal').textContent = rupiah(total);
 
-    $('#changeAmount').textContent =
-        rupiah(Math.max(0, paid - total));
+    $('#changeAmount').textContent = rupiah(
+        isCash ? Math.max(0, paid - total) : 0
+    );
 
     $('#cartItems').innerHTML = cart.length
         ? cart.map(item => {
@@ -920,6 +903,21 @@ window.qtyCart = (id, delta) => {
 
 $('#discountInput').addEventListener('input', renderCart);
 $('#paidInput').addEventListener('input', renderCart);
+
+function syncPaymentMethod() {
+    const isCash = $('#paymentMethod').value === 'Tunai';
+
+    $('#paidField').hidden = !isCash;
+    $('#paidInput').disabled = !isCash;
+
+    if (!isCash) {
+        $('#paidInput').value = '';
+    }
+
+    renderCart();
+}
+
+$('#paymentMethod').addEventListener('change', syncPaymentMethod);
 
 $('#clearCart').onclick = () => {
     cart = [];
@@ -1126,7 +1124,7 @@ async function init() {
         go(initialPage);
     }
 
-    renderCart();
+    syncPaymentMethod();
 }
 
 init().catch(error => {
