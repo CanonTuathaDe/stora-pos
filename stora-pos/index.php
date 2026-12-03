@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="id">
 <head>
@@ -52,7 +51,6 @@
                     <path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 8H5"/>
                 </svg>
                 <span class="nav-text">Kasir & Penjualan POS</span>
-                <em class="nav-chip">UTAMA</em>
             </button>
 
             <button class="nav-item" data-page="products">
@@ -147,9 +145,6 @@
                     </p>
                 </div>
 
-                <span class="tag live-tag">
-                    ● Toko buka · Register #01
-                </span>
             </div>
 
             <!-- METRICS -->
@@ -158,7 +153,7 @@
                 <div class="metric">
                     <div class="metric-top">
                         <span>Total penjualan hari ini</span>
-                        <span class="metric-icon gold">▣</span>
+                        <span class="metric-icon gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H19v3"/><path d="M3 7.5V17a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5.5A2.5 2.5 0 0 1 3 7.5Z"/><circle cx="16.5" cy="13.5" r="1" fill="currentColor"/></svg></span>
                     </div>
                     <strong id="salesToday">Rp 0</strong>
                     <small class="positive">↗ Ringkasan penjualan hari ini</small>
@@ -167,7 +162,7 @@
                 <div class="metric">
                     <div class="metric-top">
                         <span>Transaksi selesai</span>
-                        <span class="metric-icon sand">▤</span>
+                        <span class="metric-icon sand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9.5 8h5M9.5 12h5"/></svg></span>
                     </div>
                     <strong id="transactionCount">
                         0 <small class="metric-unit">Trx</small>
@@ -178,7 +173,7 @@
                 <div class="metric">
                     <div class="metric-top">
                         <span>Total produk aktif</span>
-                        <span class="metric-icon green">▣</span>
+                        <span class="metric-icon green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
                     </div>
                     <strong id="totalProducts">
                         0 <small class="metric-unit">SKU</small>
@@ -189,7 +184,7 @@
                 <div class="metric">
                     <div class="metric-top">
                         <span>Peringatan stok menipis</span>
-                        <span class="metric-icon red">△</span>
+                        <span class="metric-icon red" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg></span>
                     </div>
                     <strong class="danger-number" id="lowStock">
                         0 <small class="metric-unit">Produk</small>
@@ -492,7 +487,6 @@
             </p>
         </div>
 
-        <span class="tag live-tag">● Kasir aktif</span>
     </div>
 
     <div class="pos-layout">
@@ -966,6 +960,57 @@
         </div>
 
     </form>
+
+</div>
+
+<!-- CONFIRM POPUP -->
+<div class="modal-backdrop" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+
+    <div class="modal confirm-modal">
+
+        <div class="confirm-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>
+            </svg>
+        </div>
+
+        <h2 id="confirmTitle">Hapus produk?</h2>
+        <p class="muted" id="confirmMessage"></p>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="confirmCancel">Batal</button>
+            <button type="button" class="btn btn-danger" id="confirmOk">Hapus</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- RECEIPT POPUP -->
+<div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+
+    <div class="modal receipt-modal">
+
+        <div class="receipt-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </div>
+
+        <h2 id="receiptTitle">Cetak struk berhasil</h2>
+        <p class="muted receipt-sub">Transaksi sudah tersimpan dan stok diperbarui.</p>
+
+        <dl class="receipt-list">
+            <div><dt>No. invoice</dt><dd id="receiptInvoice">-</dd></div>
+            <div><dt>Metode</dt><dd id="receiptMethod">-</dd></div>
+            <div><dt>Total</dt><dd id="receiptTotal">-</dd></div>
+            <div><dt>Dibayar</dt><dd id="receiptPaid">-</dd></div>
+            <div class="receipt-change"><dt>Kembalian</dt><dd id="receiptChange">-</dd></div>
+        </dl>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-primary" id="receiptClose">Selesai</button>
+        </div>
+
+    </div>
 
 </div>
 
